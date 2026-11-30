@@ -1,0 +1,24 @@
+# MATLAB geçici ve otomatik kayıt dosyaları
+*.asv
+*.autosave
+*.m~
+
+# Derlenmiş / üretilen kod
+*.mex*
+slprj/
+codegen/
+*.slxc
+
+# Deney çıktıları (seçilmiş figürler docs/ altına kopyalanır)
+results/*
+!results/.gitkeep
+
+# MAT dosyaları (fis/ altındakiler hariç)
+*.mat
+!fis/**/*.mat
+
+# İşletim sistemi ve yerel editör/araç ayarları
+Thumbs.db
+.DS_Store
+.vscode/
+.claude/settings.local.json
