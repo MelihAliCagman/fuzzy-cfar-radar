@@ -11,6 +11,8 @@ Bu projede eğitim hücrelerinin istatistiklerine bakarak eşiği (veya CA/OS a�
 
 **Durum:** Proje iskeleti hazır. Sinyal zinciri, CFAR dedektörleri, deneyler ve demo henüz eklenmedi.
 
+Bu proje yapay zeka ile birlikte geliştirilmiştir.
+
 ## Radar parametreleri
 
 Tüm parametreler tek bir yerde, [src/radarParams.m](src/radarParams.m) içinde tanımlıdır. Değerler referans C++ projesi [cfar-radar-pipeline](https://github.com/MelihAliCagman/cfar-radar-pipeline) ile tutarlıdır.
