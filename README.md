@@ -9,7 +9,7 @@ Klasik CFAR dedektörleri belirli ortamlarda iyi, diğerlerinde kötü çalış�
 
 Bu projede eğitim hücrelerinin istatistiklerine bakarak eşiği (veya CA/OS ağırlığını) **bulanık çıkarımla uyarlayan** bir CFAR tasarlanacak ve Monte Carlo deneyleriyle klasik yöntemlerle karşılaştırılacaktır. Ayrıca App Designer ile canlı bir demo hazırlanacaktır.
 
-**Durum:** Proje iskeleti hazır. Sinyal zinciri, CFAR dedektörleri, deneyler ve demo henüz eklenmedi.
+**Durum:** Sinyal zinciri hazır. CFAR dedektörleri, Monte Carlo deneyleri ve demo henüz eklenmedi.
 
 Bu proje yapay zeka ile birlikte geliştirilmiştir.
 
@@ -59,5 +59,17 @@ fuzzy-cfar-radar/
    startup
    p = radarParams()
    ```
+
+### Sinyal zinciri örneği ve testler
+
+`startup` çalıştırdıktan sonra:
+
+```matlab
+exp00_signalChain    % örnek senaryo, sonuç: results/exp00_signalChain.mat
+plot00_signalChain   % figürler: results/figures/
+runtests('tests')    % birim testleri
+```
+
+Zincir: `simulateEchoes` (LFM yankıları, AWGN, isteğe bağlı clutter) → `pulseCompress` (matched filter) → `rangeDoppler` (Doppler FFT). Hedef SNR'ı darbe sıkıştırma öncesi örnek başına, clutter/gürültü oranı ise sıkıştırma sonrası darbe başına tanımlıdır.
 
 Gerekli toolbox'lar: Fuzzy Logic, Phased Array System, Signal Processing, DSP System, Statistics and Machine Learning.
