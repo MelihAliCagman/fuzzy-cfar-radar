@@ -22,3 +22,6 @@ Thumbs.db
 .DS_Store
 .vscode/
 .claude/settings.local.json
+
+# Kişisel çalışma notları (GitHub'a gitmez)
+notlar/

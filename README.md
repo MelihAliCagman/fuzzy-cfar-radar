@@ -9,7 +9,7 @@ Klasik CFAR dedektörleri belirli ortamlarda iyi, diğerlerinde kötü çalış�
 
 Bu projede eğitim hücrelerinin istatistiklerine bakarak eşiği (veya CA/OS ağırlığını) **bulanık çıkarımla uyarlayan** bir CFAR tasarlanacak ve Monte Carlo deneyleriyle klasik yöntemlerle karşılaştırılacaktır. Ayrıca App Designer ile canlı bir demo hazırlanacaktır.
 
-**Durum:** Sinyal zinciri hazır. CFAR dedektörleri, Monte Carlo deneyleri ve demo henüz eklenmedi.
+**Durum:** Sinyal zinciri ve klasik CFAR dedektörleri (CA, OS) hazır. Bulanık CFAR, senaryo bazlı Monte Carlo karşılaştırmaları ve demo henüz eklenmedi.
 
 Bu proje yapay zeka ile birlikte geliştirilmiştir.
 
@@ -71,5 +71,16 @@ runtests('tests')    % birim testleri
 ```
 
 Zincir: `simulateEchoes` (LFM yankıları, AWGN, isteğe bağlı clutter) → `pulseCompress` (matched filter) → `rangeDoppler` (Doppler FFT). Hedef SNR'ı darbe sıkıştırma öncesi örnek başına, clutter/gürültü oranı ise sıkıştırma sonrası darbe başına tanımlıdır.
+
+### Klasik CFAR
+
+`caCfar` ve `osCfar` kare-yasa (güç) verisiyle çalışır; `numTrain` skaler ise 1-D (menzil), iki elemanlı ise 2-D pencere kullanılır.
+
+```matlab
+exp02_cfarDemo; plot02_cfarDemo   % örnek sahnede tespitler (önce exp00_signalChain)
+exp01_cfarPfa;  plot01_cfarPfa    % gerçekleşen Pfa ölçümü (yaklaşık 15 dakika)
+```
+
+Eşik çarpanları bağımsız üstel dağılımlı gürültü varsayar. Bu varsayımla ölçülen Pfa tasarım değeriyle uyumludur. Tam sinyal zincirinde komşu menzil hücreleri korelasyonlu olduğundan, 10<sup>-6</sup> tasarım değerinde gerçekleşen Pfa 1-D pencerede yaklaşık 3.3-3.9 katı, 2-D pencerede yaklaşık 1.9 katıdır.
 
 Gerekli toolbox'lar: Fuzzy Logic, Phased Array System, Signal Processing, DSP System, Statistics and Machine Learning.
