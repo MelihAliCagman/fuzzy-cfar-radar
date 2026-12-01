@@ -6,9 +6,8 @@ Son güncelleme: 01.12.2026
 
 ## Kaldığımız yer
 
-**Klasik CFAR (CA ve OS) tamamlandı ve pushlandı.**
-Karar (01.12.2026): karşılaştırmalarda **eşik kalibrasyonu** kullanılacak; tüm dedektörler hedefsiz homojen gürültüde aynı gerçekleşen Pfa değerine ayarlanacak.
-Sıradaki iş: eşik kalibrasyonu altyapısı, ardından bulanık CFAR (Mamdani) tasarımı.
+**Eşik kalibrasyonu tamamlandı, doğrulandı ve pushlandı.**
+Sıradaki iş: bulanık CFAR (Mamdani) tasarımı, ilk olarak girişlerin tanımlanması.
 
 ## 0. Proje iskeleti
 - [x] Klasör yapısı, `.gitignore`, README
@@ -37,7 +36,8 @@ Sıradaki iş: eşik kalibrasyonu altyapısı, ardından bulanık CFAR (Mamdani)
 - [x] Commit ve push
 
 ## 3. Bulanık CFAR (Mamdani)
-- [ ] Eşik kalibrasyonu altyapısı (CA, OS ve sonra bulanık CFAR için)
+- [x] Eşik kalibrasyonu (`calibrateThresholdFactor`, `exp03_calibrateCfar`): CA ve OS kalibre edildi, bağımsız veride doğrulandı; testler 23/23
+- [ ] Bulanık CFAR'ın kalibrasyonu (tasarım bitince)
 - [ ] Girişlerin tanımlanması (ön/arka ortalama oranı, normalize varyans)
 - [ ] Üyelik fonksiyonları ve kural tabanı (`fis/buildMamdaniCfar.m`, `.fis`)
 - [ ] `fuzzyCfar.m` ve testleri
@@ -72,7 +72,8 @@ Sıradaki iş: eşik kalibrasyonu altyapısı, ardından bulanık CFAR (Mamdani)
 
 ## Çalışma notları (sadece bu bilgisayarda, `notlar/`)
 - [x] Konu anlatımı PDF'i (`fuzzy_cfar_konu_anlatimi.pdf`)
-- [x] Grafik okuma rehberi PDF'i (`grafik_okuma_rehberi.pdf`)
+- [x] Grafik okuma rehberi PDF'i (`grafik_okuma_rehberi.pdf`; CFAR ve kalibrasyon figürleri eklendi)
+- [x] Kod rehberi (`kod_rehberi.pdf`) ve soru-cevap (`soru_cevap.pdf`); üretici scriptler `notlar/kaynak/`
 - [ ] CFAR ve bulanık tasarım bitince konu anlatımının gerçek tasarım ve sonuçlarla güncellenmesi
 
 ## Unutulmaması gerekenler
@@ -80,6 +81,7 @@ Sıradaki iş: eşik kalibrasyonu altyapısı, ardından bulanık CFAR (Mamdani)
 - **Doppler sızıntısı:** `rangeDoppler` varsayılanı penceresiz. `window="hann"` sızıntıyı azaltıyor, ama SNR kaybettiriyor ve komşu Doppler hücrelerini korelasyonlu yapıyor.
 - **SNR ve CNR tanımı:** hedef SNR'ı sıkıştırma öncesi örnek başına, clutter/gürültü oranı sıkıştırma sonrası darbe başına.
 - **Henüz commit'lenmeyenler:** yok (01.12.2026 itibarıyla).
+- **Kalibrasyon (1e-6, doğrulamada ölçülen/hedef):** 1-D CA 0.91, 1-D OS 1.02, 2-D CA 0.94, 2-D OS 0.89. Çarpanlar `results/exp03_calibration.mat` içinde (git dışı; yoksa `exp03_calibrateCfar` yeniden üretir, yaklaşık 20-25 dakika). `cfarConfig` değişirse yeniden kalibre edilmeli.
 - **Ölçülen Pfa (tasarım 1e-6, 1000 CPI):** bağımsız örneklerde tasarımla uyumlu (oran 1.02-1.11). Tam zincirde 1-D: CA 3.9, OS 3.3 katı; 2-D: CA ve OS yaklaşık 1.9 katı.
 - **2-D CFAR ve clutter sırtı:** örnek sahnede 2-D dedektörlerin hedef dışı tespitleri sıfır hız çevresinde toplanıyor (zayıf Doppler komşuları arka plan tahminini düşürüyor).
 - **MATLAB:** `C:\Program Files\MATLAB\R2026b\bin\matlab.exe` (PATH'te değil).

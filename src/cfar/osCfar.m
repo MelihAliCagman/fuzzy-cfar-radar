@@ -11,6 +11,9 @@ function [detections, threshold, info] = osCfar(power, pfa, opts)
 %                      uzunlukta (varsayılan 2)
 %       rankFraction - sıra istatistiği oranı; k = round(rankFraction*N)
 %                      (varsayılan 0.75)
+%       thresholdFactor - verilirse analitik çarpan yerine kullanılır
+%                      (ör. kalibre edilmiş çarpan); bu durumda pfa
+%                      eşiği etkilemez
 %   Çıkış:
 %       detections - power boyutunda mantıksal matris
 %       threshold  - power boyutunda eşik; test edilmeyen kenarlarda NaN
@@ -24,6 +27,7 @@ arguments
     pfa (1,1) double {mustBeGreaterThan(pfa, 0), mustBeLessThan(pfa, 1)}
     opts.numTrain (1,:) double = 16
     opts.numGuard (1,:) double = 2
+    opts.thresholdFactor double {mustBeScalarOrEmpty, mustBePositive} = []
     opts.rankFraction (1,1) double {mustBePositive, ...
         mustBeLessThanOrEqual(opts.rankFraction, 1)} = 0.75
 end
@@ -31,7 +35,11 @@ end
 [training, cutIndex] = cfarTrainingCells(power, opts.numTrain, opts.numGuard);
 numCells = size(training, 2);
 rank = max(1, round(opts.rankFraction * numCells));
-alpha = osThresholdFactor(numCells, rank, pfa);
+if isempty(opts.thresholdFactor)
+    alpha = osThresholdFactor(numCells, rank, pfa);
+else
+    alpha = opts.thresholdFactor;
+end
 
 ordered = sort(training, 2);
 noiseEstimate = nan(size(power));

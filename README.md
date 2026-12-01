@@ -9,7 +9,7 @@ Klasik CFAR dedektörleri belirli ortamlarda iyi, diğerlerinde kötü çalış�
 
 Bu projede eğitim hücrelerinin istatistiklerine bakarak eşiği (veya CA/OS ağırlığını) **bulanık çıkarımla uyarlayan** bir CFAR tasarlanacak ve Monte Carlo deneyleriyle klasik yöntemlerle karşılaştırılacaktır. Ayrıca App Designer ile canlı bir demo hazırlanacaktır.
 
-**Durum:** Sinyal zinciri ve klasik CFAR dedektörleri (CA, OS) hazır. Bulanık CFAR, senaryo bazlı Monte Carlo karşılaştırmaları ve demo henüz eklenmedi.
+**Durum:** Sinyal zinciri, klasik CFAR dedektörleri (CA, OS) ve eşik kalibrasyonu hazır. Bulanık CFAR, senaryo bazlı Monte Carlo karşılaştırmaları ve demo henüz eklenmedi.
 
 Bu proje yapay zeka ile birlikte geliştirilmiştir.
 
@@ -82,5 +82,15 @@ exp01_cfarPfa;  plot01_cfarPfa    % gerçekleşen Pfa ölçümü (yaklaşık 15 
 ```
 
 Eşik çarpanları bağımsız üstel dağılımlı gürültü varsayar. Bu varsayımla ölçülen Pfa tasarım değeriyle uyumludur. Tam sinyal zincirinde komşu menzil hücreleri korelasyonlu olduğundan, 10<sup>-6</sup> tasarım değerinde gerçekleşen Pfa 1-D pencerede yaklaşık 3.3-3.9 katı, 2-D pencerede yaklaşık 1.9 katıdır.
+
+### Eşik kalibrasyonu
+
+Karşılaştırmaların adil olması için eşik çarpanları, tam sinyal zincirinden geçen hedefsiz homojen gürültüde aynı gerçekleşen Pfa değerine ayarlanır ve ayarda kullanılmayan veride doğrulanır.
+
+```matlab
+exp03_calibrateCfar; plot03_calibrateCfar   % yaklaşık 20-25 dakika
+```
+
+10<sup>-6</sup> hedefinde doğrulama verisindeki ölçülen/hedef oranı: 1-D CA 0.91, 1-D OS 1.02, 2-D CA 0.94, 2-D OS 0.89 (analitik eşiklerle 3.97, 3.45, 1.76, 1.61). Kalibrasyon pencere ayarlarına (`cfarConfig`) bağlıdır ve clutter kenarında Pfa'nın sabit kalacağını garanti etmez.
 
 Gerekli toolbox'lar: Fuzzy Logic, Phased Array System, Signal Processing, DSP System, Statistics and Machine Learning.

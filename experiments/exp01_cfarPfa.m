@@ -15,12 +15,9 @@ end
 params = radarParams();
 seed = 2026;
 pfaDesign = [1e-3 1e-4 1e-5 1e-6];
-rankFraction = 0.75;
-
-windows = struct( ...
-    'name',     {'1-D', '2-D'}, ...
-    'numTrain', {16, [4 2]}, ...
-    'numGuard', {2, [2 1]});
+config = cfarConfig();
+rankFraction = config.rankFraction;
+windows = config.windows;
 sources = ["Bağımsız örnekler", "Tam sinyal zinciri"];
 detectors = ["CA", "OS"];
 

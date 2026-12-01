@@ -101,6 +101,36 @@ classdef testCfar < matlab.unittest.TestCase
             testCase.verifyFalse(any(det([1:18, 43:60], :), 'all'));
         end
 
+        function givenThresholdFactorOverridesAnalyticOne(testCase)
+            power = abs(complexNoise(200, 4)).^2;
+            for detector = {@caCfar, @osCfar}
+                [~, threshold, info] = detector{1}(power, 1e-3, thresholdFactor=7);
+                testCase.verifyEqual(info.alpha, 7);
+                testCase.verifyEqual(threshold, 7*info.noiseEstimate);
+            end
+        end
+
+        function calibrationMatchesAnalyticFactorForIndependentNoise(testCase)
+            % Varsayımların sağlandığı veride ampirik çarpan analitikle aynı
+            pfa = [1e-2 1e-3];
+            factor = calibrateThresholdFactor(@independentCaStatistic, 100, pfa);
+            testCase.verifyEqual(factor, caThresholdFactor(32, pfa), RelTol=0.03);
+        end
+
+        function calibrationYieldsRequestedAlarmCount(testCase)
+            data = reshape(randperm(10000), 1000, 10);
+            [factor, info] = calibrateThresholdFactor( ...
+                @(m) data(:, m), 10, [0.05 0.02]);
+            testCase.verifyEqual(info.alarmCount, [500 200]);
+            testCase.verifyEqual(sum(data(:) > factor, 1), info.alarmCount);
+        end
+
+        function calibrationRejectsTooFewSamples(testCase)
+            testCase.verifyError(@() calibrateThresholdFactor( ...
+                @(m) rand(100, 1), 2, 1e-3), ...
+                'calibrateThresholdFactor:tooFewSamples');
+        end
+
         function oversizedWindowIsRejected(testCase)
             testCase.verifyError(@() caCfar(ones(20, 1), 1e-3), ...
                 'cfarTrainingCells:windowTooLarge');
@@ -157,4 +187,12 @@ classdef testCfar < matlab.unittest.TestCase
             end
         end
     end
+end
+
+function statistic = independentCaStatistic(~)
+% Bağımsız üstel gürültüde CA-CFAR test istatistiği (güç / ortalama)
+power = abs(complexNoise(1024, 64)).^2;
+[~, ~, info] = caCfar(power, 1e-3);
+tested = ~isnan(info.noiseEstimate);
+statistic = power(tested) ./ info.noiseEstimate(tested);
 end
