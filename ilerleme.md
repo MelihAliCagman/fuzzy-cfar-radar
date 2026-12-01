@@ -6,8 +6,12 @@ Son güncelleme: 01.12.2026
 
 ## Kaldığımız yer
 
-**Bulanık CFAR: girişler (onaylandı) ve giriş üyelik fonksiyonları hazır (`fis/addCfarInputs.m`, testler 28/28).**
-Sıradaki iş: kural tabanı ve çıkış tasarımı (iki seçenek: eşik düzeltmesi / CA-OS ağırlığı). Giriş ve üyelik fonksiyonu adımı pushlandı.
+**Mamdani bulanık CFAR tamamlandı (testler 39/39). Ana sistem B (OS eşiğine düzeltme). Sırada: Sugeno ve durulaştırma karşılaştırması.**
+Monte Carlo'ya eklenecek kontrol: OS eşiğini her yerde sabit yükseltmek, aynı kenar alarm azalmasını hangi bedelle sağlar?
+B'nin homojen kuralı (Azalt -> Aynı) düzeltildi ve yeni tohumla (9001) sınandı; ilk sürüm `revision=1` ile kurulabiliyor.
+Pd=0.5 için SNR (dB) [CA / OS / A / B yeni / B ilk]: homojen 14.8/15.3/14.9/15.4/15.5; 1 karışan 24.5/18.5/18.6/18.9/20.5; 2 karışan 28.6/22.4/23.1/23.2/25.2; kenar yanı 10 dB 21.1/20.7/20.7/23.9/25.2; 20 dB 30.0/28.6/28.6/32.7/34.6.
+Kenarın clutter tarafında ortalama yanlış alarm (tasarım 1e-6): 10 dB 6.1e-5/1.3e-4/1.1e-4/3.1e-5/2.0e-5; 20 dB 1.5e-4/2.6e-4/2.4e-4/3.8e-5/8.1e-6.
+A raporda karşılaştırma olarak kalacak. Dört not PDF'i güncel (01.12.2026).
 
 ## 0. Proje iskeleti
 - [x] Klasör yapısı, `.gitignore`, README
@@ -37,13 +41,14 @@ Sıradaki iş: kural tabanı ve çıkış tasarımı (iki seçenek: eşik düzel
 
 ## 3. Bulanık CFAR (Mamdani)
 - [x] Eşik kalibrasyonu (`calibrateThresholdFactor`, `exp03_calibrateCfar`): CA ve OS kalibre edildi, bağımsız veride doğrulandı; testler 23/23
-- [ ] Bulanık CFAR'ın kalibrasyonu (tasarım bitince)
+- [x] Bulanık CFAR'ın kalibrasyonu (`exp07_calibrateFuzzy`)
 - [x] Girişlerin seçilmesi: ön/arka ortalama farkı + normalize varyans (`exp04_fuzzyInputs`)
 - [x] Giriş üyelik fonksiyonları (`fis/addCfarInputs.m`, `docs/figures/fuzzy_inputMFs.png`)
-- [ ] Üyelik fonksiyonları ve kural tabanı (`fis/buildMamdaniCfar.m`, `.fis`)
-- [ ] `fuzzyCfar.m` ve testleri
-- [ ] İki çıkış seçeneğinin denenmesi (eşik düzeltmesi / CA-OS ağırlığı) ve gerekçeli seçim
-- [ ] Üyelik fonksiyonu ve yüzey grafikleri (`docs/figures/`)
+- [x] Üyelik fonksiyonları ve kural tabanı (`fis/buildMamdaniCfar.m`, `.fis`)
+- [x] `fuzzyCfar.m` ve testleri
+- [x] İki çıkış seçeneğinin denenmesi (`exp08_compareOutputs`)
+- [x] Gerekçeli seçim: B (OS eşiğine düzeltme)
+- [x] Üyelik fonksiyonu ve yüzey grafikleri (`docs/figures/`)
 
 ## 4. Sugeno ve durulaştırma karşılaştırması
 - [ ] `sugfis` sürümü
@@ -73,9 +78,10 @@ Sıradaki iş: kural tabanı ve çıkış tasarımı (iki seçenek: eşik düzel
 
 ## Çalışma notları (sadece bu bilgisayarda, `notlar/`)
 - [x] Konu anlatımı PDF'i (`fuzzy_cfar_konu_anlatimi.pdf`)
-- [x] Grafik okuma rehberi PDF'i (`grafik_okuma_rehberi.pdf`; CFAR ve kalibrasyon figürleri eklendi)
+- [x] Grafik okuma rehberi PDF'i (`grafik_okuma_rehberi.pdf`; sunum sırasıyla figür 1-15; numaralı kopyalar `results/figures/sunum_sirasi/`)
 - [x] Kod rehberi (`kod_rehberi.pdf`) ve soru-cevap (`soru_cevap.pdf`); üretici scriptler `notlar/kaynak/`
-- [ ] CFAR ve bulanık tasarım bitince konu anlatımının gerçek tasarım ve sonuçlarla güncellenmesi
+- [x] Konu anlatımının gerçek Mamdani tasarımı ve sonuçlarıyla güncellenmesi
+- [ ] Sugeno ve Monte Carlo sonuçlarının notlara eklenmesi
 
 ## Unutulmaması gerekenler
 - **Korelasyon:** sıkıştırma sonrası komşu menzil hücrelerinde gürültü korelasyonu yaklaşık 0.64. Analitik CFAR eşiği bağımsız hücre varsayar.

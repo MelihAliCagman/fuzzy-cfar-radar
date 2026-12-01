@@ -9,7 +9,7 @@ Klasik CFAR dedektörleri belirli ortamlarda iyi, diğerlerinde kötü çalış�
 
 Bu projede eğitim hücrelerinin istatistiklerine bakarak eşiği (veya CA/OS ağırlığını) **bulanık çıkarımla uyarlayan** bir CFAR tasarlanacak ve Monte Carlo deneyleriyle klasik yöntemlerle karşılaştırılacaktır. Ayrıca App Designer ile canlı bir demo hazırlanacaktır.
 
-**Durum:** Sinyal zinciri, klasik CFAR dedektörleri (CA, OS) ve eşik kalibrasyonu hazır. Bulanık CFAR, senaryo bazlı Monte Carlo karşılaştırmaları ve demo henüz eklenmedi.
+**Durum:** Sinyal zinciri, klasik CFAR dedektörleri (CA, OS), eşik kalibrasyonu ve Mamdani bulanık CFAR hazır. Sugeno ve durulaştırma karşılaştırması, kesin Monte Carlo deneyleri ve demo henüz eklenmedi.
 
 Bu proje yapay zeka ile birlikte geliştirilmiştir.
 
@@ -92,5 +92,42 @@ exp03_calibrateCfar; plot03_calibrateCfar   % yaklaşık 20-25 dakika
 ```
 
 10<sup>-6</sup> hedefinde doğrulama verisindeki ölçülen/hedef oranı: 1-D CA 0.91, 1-D OS 1.02, 2-D CA 0.94, 2-D OS 0.89 (analitik eşiklerle 3.97, 3.45, 1.76, 1.61). Kalibrasyon pencere ayarlarına (`cfarConfig`) bağlıdır ve clutter kenarında Pfa'nın sabit kalacağını garanti etmez.
+
+### Bulanık CFAR (Mamdani)
+
+İki giriş: ön/arka eğitim penceresi ortalama farkı `D` (dB) ve normalize varyans `V`. Ana sistem OS eşiğine dB düzeltmesi uygular (`correction`):
+
+| D \ V | Düşük | Orta | Yüksek |
+|---|---|---|---|
+| Küçük | Aynı | Aynı | Aynı |
+| Büyük | Artır (+3 dB) | Artır (+3 dB) | Aynı |
+
+İkinci seçenek (`weight`) CA ve OS eşiğini bulanık bir ağırlıkla karıştırır ve karşılaştırma için tutulmuştur.
+
+```matlab
+model = fuzzyCfarModel(buildMamdaniCfar("correction"));
+[det, threshold] = fuzzyCfar(power, 1e-6, model);   % thresholdFactor verilmezse kalibrasyonsuz
+plot05_membershipFunctions; plot06_fuzzyDesign      % tasarım figürleri ve .fis dosyaları
+exp07_calibrateFuzzy                                % kalibrasyon
+exp08_compareOutputs; plot08_compareOutputs         % karşılaştırma (önce exp03 ve exp07)
+```
+
+![Karar haritaları](docs/figures/fuzzy_decisionMaps.png)
+
+**Tasarım geçmişi:** ilk sürümde homojen bölgede eşik 1.5 dB indiriliyordu. Kalibrasyon homojen gürültüde yapıldığından bu indirim bütün eşiklerin yükseltilmesiyle geri alınıyordu. Kural "Aynı" yapıldı ve yeni rastgele veriyle sınandı. İlk sürüm `buildMamdaniCfar("correction", revision=1)` ile kurulabilir.
+
+**Tasarım seçimi deneyinin sonuçları** (1-D, N = 32, tasarım Pfa 1e-6, kalibre eşikler). Pd = 0.5 için gereken SNR (dB, küçük daha iyi):
+
+| Durum | CA | OS | Bulanık (ağırlık) | Bulanık (düzeltme) |
+|---|---|---|---|---|
+| Homojen | 14.8 | 15.3 | 14.9 | 15.4 |
+| 1 karışan hedef | 24.5 | 18.5 | 18.6 | 18.9 |
+| 2 karışan hedef | 28.6 | 22.4 | 23.1 | 23.2 |
+| Kenar yanı, CNR 10 dB | 21.1 | 20.7 | 20.7 | 23.9 |
+| Kenar yanı, CNR 20 dB | 30.0 | 28.6 | 28.6 | 32.7 |
+
+Clutter kenarının clutter tarafında düzeltme sürümü OS'den yaklaşık 4-7 kat, CA'dan yaklaşık 2-4 kat az yanlış alarm verir (alarm sayıları küçük olduğundan oranlar yaklaşıktır; tüm dedektörler tasarım değerinin üstündedir). Karşılığında kenar yakınında tespit kaybı vardır. Yani her koşulda üstün değil, bir takas sunar. Kesin karşılaştırma ayrı Monte Carlo deneyleriyle yapılacaktır.
+
+![Karşılaştırma](docs/figures/fuzzy_comparison.png)
 
 Gerekli toolbox'lar: Fuzzy Logic, Phased Array System, Signal Processing, DSP System, Statistics and Machine Learning.

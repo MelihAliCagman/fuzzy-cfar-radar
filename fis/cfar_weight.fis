@@ -1,0 +1,43 @@
+[System]
+Name='cfar_weight'
+Type='mamdani'
+Version=2.0
+NumInputs=2
+NumOutputs=1
+NumRules=6
+AndMethod='min'
+OrMethod='max'
+ImpMethod='min'
+AggMethod='max'
+DefuzzMethod='centroid'
+
+[Input1]
+Name='halfRatioDb'
+Range=[0 40]
+NumMFs=2
+MF1='Kucuk':'trapmf',[0 0 2.5 5.5]
+MF2='Buyuk':'trapmf',[2.5 5.5 40 40]
+
+[Input2]
+Name='normVariance'
+Range=[0 31]
+NumMFs=3
+MF1='Dusuk':'trapmf',[0 0 1 1.9]
+MF2='Orta':'trapmf',[1 1.9 4 5.9]
+MF3='Yuksek':'trapmf',[4 5.9 31 31]
+
+[Output1]
+Name='caWeight'
+Range=[-0.5 1.5]
+NumMFs=3
+MF1='Kucuk':'trimf',[-0.5 0 0.5]
+MF2='Orta':'trimf',[0 0.5 1]
+MF3='Buyuk':'trimf',[0.5 1 1.5]
+
+[Rules]
+1 1, 3 (1) : 1
+1 2, 2 (1) : 1
+1 3, 1 (1) : 1
+2 1, 2 (1) : 1
+2 2, 1 (1) : 1
+2 3, 1 (1) : 1
