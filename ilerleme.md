@@ -6,7 +6,8 @@ Son güncelleme: 01.12.2026
 
 ## Kaldığımız yer
 
-**Mamdani bulanık CFAR tamamlandı (testler 39/39). Ana sistem B (OS eşiğine düzeltme). Sırada: Sugeno ve durulaştırma karşılaştırması.**
+**Mamdani (ana sistem B) ve Sugeno/durulaştırma karşılaştırması tamamlandı (testler 44/44). Sırada: Monte Carlo deneyleri (yeni tohumla).**
+Sugeno/durulaştırma (`exp09`, `exp10`): centroid'e göre fark LOM dışında en çok 0.31 dB (LOM 0.86 dB'ye kadar kötü); evalfis centroid 10.37, Sugeno 0.96 us/hücre. Ana sistem centroid kaldı.
 Monte Carlo'ya eklenecek kontrol: OS eşiğini her yerde sabit yükseltmek, aynı kenar alarm azalmasını hangi bedelle sağlar?
 B'nin homojen kuralı (Azalt -> Aynı) düzeltildi ve yeni tohumla (9001) sınandı; ilk sürüm `revision=1` ile kurulabiliyor.
 Pd=0.5 için SNR (dB) [CA / OS / A / B yeni / B ilk]: homojen 14.8/15.3/14.9/15.4/15.5; 1 karışan 24.5/18.5/18.6/18.9/20.5; 2 karışan 28.6/22.4/23.1/23.2/25.2; kenar yanı 10 dB 21.1/20.7/20.7/23.9/25.2; 20 dB 30.0/28.6/28.6/32.7/34.6.
@@ -51,9 +52,10 @@ A raporda karşılaştırma olarak kalacak. Dört not PDF'i güncel (01.12.2026)
 - [x] Üyelik fonksiyonu ve yüzey grafikleri (`docs/figures/`)
 
 ## 4. Sugeno ve durulaştırma karşılaştırması
-- [ ] `sugfis` sürümü
-- [ ] centroid, bisector, MOM, LOM, SOM karşılaştırması
-- [ ] Performans ve hesaplama süresi tablosu
+- [x] `sugfis` sürümü (`fis/buildSugenoCfar.m`)
+- [x] centroid, bisector, MOM, LOM, SOM karşılaştırması
+- [x] Performans ve hesaplama süresi tablosu
+- [x] Commit ve push
 
 ## 5. Monte Carlo deneyleri
 - [ ] Homojen gürültü
@@ -78,10 +80,11 @@ A raporda karşılaştırma olarak kalacak. Dört not PDF'i güncel (01.12.2026)
 
 ## Çalışma notları (sadece bu bilgisayarda, `notlar/`)
 - [x] Konu anlatımı PDF'i (`fuzzy_cfar_konu_anlatimi.pdf`)
-- [x] Grafik okuma rehberi PDF'i (`grafik_okuma_rehberi.pdf`; sunum sırasıyla figür 1-15; numaralı kopyalar `results/figures/sunum_sirasi/`)
+- [x] Grafik okuma rehberi PDF'i (`grafik_okuma_rehberi.pdf`; sunum sırasıyla figür 1-17; numaralı kopyalar `results/figures/sunum_sirasi/`)
 - [x] Kod rehberi (`kod_rehberi.pdf`) ve soru-cevap (`soru_cevap.pdf`); üretici scriptler `notlar/kaynak/`
 - [x] Konu anlatımının gerçek Mamdani tasarımı ve sonuçlarıyla güncellenmesi
-- [ ] Sugeno ve Monte Carlo sonuçlarının notlara eklenmesi
+- [x] Sugeno ve durulaştırma sonuçlarının notlara eklenmesi
+- [ ] Monte Carlo sonuçlarının notlara eklenmesi
 
 ## Unutulmaması gerekenler
 - **Korelasyon:** sıkıştırma sonrası komşu menzil hücrelerinde gürültü korelasyonu yaklaşık 0.64. Analitik CFAR eşiği bağımsız hücre varsayar.

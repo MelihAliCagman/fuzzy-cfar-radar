@@ -9,7 +9,7 @@ Klasik CFAR dedektörleri belirli ortamlarda iyi, diğerlerinde kötü çalış�
 
 Bu projede eğitim hücrelerinin istatistiklerine bakarak eşiği (veya CA/OS ağırlığını) **bulanık çıkarımla uyarlayan** bir CFAR tasarlanacak ve Monte Carlo deneyleriyle klasik yöntemlerle karşılaştırılacaktır. Ayrıca App Designer ile canlı bir demo hazırlanacaktır.
 
-**Durum:** Sinyal zinciri, klasik CFAR dedektörleri (CA, OS), eşik kalibrasyonu ve Mamdani bulanık CFAR hazır. Sugeno ve durulaştırma karşılaştırması, kesin Monte Carlo deneyleri ve demo henüz eklenmedi.
+**Durum:** Sinyal zinciri, klasik CFAR dedektörleri (CA, OS), eşik kalibrasyonu ve Mamdani bulanık CFAR hazır. Sugeno ve durulaştırma karşılaştırması da yapıldı. Kesin Monte Carlo deneyleri ve demo henüz eklenmedi.
 
 Bu proje yapay zeka ile birlikte geliştirilmiştir.
 
@@ -129,5 +129,27 @@ exp08_compareOutputs; plot08_compareOutputs         % karşılaştırma (önce e
 Clutter kenarının clutter tarafında düzeltme sürümü OS'den yaklaşık 4-7 kat, CA'dan yaklaşık 2-4 kat az yanlış alarm verir (alarm sayıları küçük olduğundan oranlar yaklaşıktır; tüm dedektörler tasarım değerinin üstündedir). Karşılığında kenar yakınında tespit kaybı vardır. Yani her koşulda üstün değil, bir takas sunar. Kesin karşılaştırma ayrı Monte Carlo deneyleriyle yapılacaktır.
 
 ![Karşılaştırma](docs/figures/fuzzy_comparison.png)
+
+### Sugeno ve durulaştırma karşılaştırması
+
+Aynı girişler ve kurallarla beş Mamdani durulaştırma yöntemi ve sıfırıncı derece Sugeno sürümü (`buildSugenoCfar`, VE = min) ayrı ayrı kalibre edilip aynı veride denendi.
+
+| Sürüm | Centroid'e göre Pd=0.5 SNR farkı (dB, artı kötü) | `evalfis` süresi (µs/hücre) |
+|---|---|---|
+| centroid | 0 | 10.37 |
+| bisector | -0.03 … +0.10 | 10.57 |
+| MOM | -0.01 … +0.31 | 10.03 |
+| LOM | +0.14 … +0.86 | 10.75 |
+| SOM | -0.08 … +0.06 | 10.30 |
+| Sugeno | -0.05 … +0.02 | 0.96 |
+
+Ana sistem Mamdani centroid olarak kaldı. LOM dışındaki farklar küçüktür ve tek tohumla ölçülmüştür. Süre bir bilgisayarda `evalfis` ile ölçüldü; dedektör hazır tabloyu okuduğu için bu fark dedektör süresine yansımaz. MATLAB'da `som`/`lom` mutlak değere göre seçim yapar; negatife uzanan çıkış ekseninde LOM düzensiz bir karar yüzeyi üretir.
+
+```matlab
+exp09_calibrateVariants                              % kalibrasyon (uzun sürer)
+exp10_compareVariants; plot10_compareVariants        % performans ve süre
+```
+
+![Karar kesitleri](docs/figures/fuzzy_variantSlices.png)
 
 Gerekli toolbox'lar: Fuzzy Logic, Phased Array System, Signal Processing, DSP System, Statistics and Machine Learning.
