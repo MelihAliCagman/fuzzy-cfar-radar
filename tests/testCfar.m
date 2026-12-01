@@ -131,6 +131,19 @@ classdef testCfar < matlab.unittest.TestCase
                 'calibrateThresholdFactor:tooFewSamples');
         end
 
+        function featuresHaveExpectedValuesAndAreScaleFree(testCase)
+            % Ön pencere 1'ler, arka pencere 10'lar: oran 10 dB
+            training = [ones(1, 4), 10*ones(1, 4)];
+            f = cfarFeatures(training, 6);
+            testCase.verifyEqual(f.halfRatioDb, 10, AbsTol=1e-12);
+            testCase.verifyEqual(f.normVariance, 4.5^2/5.5^2, RelTol=1e-12);
+            testCase.verifyEqual(f.meanToOsDb, 10*log10(5.5/10), RelTol=1e-12);
+            testCase.verifyEqual(f.maxHalfVar, 0, AbsTol=1e-12);
+            scaled = cfarFeatures(1000*training, 6);
+            testCase.verifyEqual(struct2array(scaled), struct2array(f), ...
+                AbsTol=1e-10);
+        end
+
         function oversizedWindowIsRejected(testCase)
             testCase.verifyError(@() caCfar(ones(20, 1), 1e-3), ...
                 'cfarTrainingCells:windowTooLarge');

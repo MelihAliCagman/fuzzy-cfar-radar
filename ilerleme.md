@@ -6,8 +6,8 @@ Son güncelleme: 01.12.2026
 
 ## Kaldığımız yer
 
-**Eşik kalibrasyonu tamamlandı, doğrulandı ve pushlandı.**
-Sıradaki iş: bulanık CFAR (Mamdani) tasarımı, ilk olarak girişlerin tanımlanması.
+**Bulanık CFAR: girişler (onaylandı) ve giriş üyelik fonksiyonları hazır (`fis/addCfarInputs.m`, testler 28/28).**
+Sıradaki iş: kural tabanı ve çıkış tasarımı (iki seçenek: eşik düzeltmesi / CA-OS ağırlığı). Giriş ve üyelik fonksiyonu adımı pushlandı.
 
 ## 0. Proje iskeleti
 - [x] Klasör yapısı, `.gitignore`, README
@@ -38,7 +38,8 @@ Sıradaki iş: bulanık CFAR (Mamdani) tasarımı, ilk olarak girişlerin tanım
 ## 3. Bulanık CFAR (Mamdani)
 - [x] Eşik kalibrasyonu (`calibrateThresholdFactor`, `exp03_calibrateCfar`): CA ve OS kalibre edildi, bağımsız veride doğrulandı; testler 23/23
 - [ ] Bulanık CFAR'ın kalibrasyonu (tasarım bitince)
-- [ ] Girişlerin tanımlanması (ön/arka ortalama oranı, normalize varyans)
+- [x] Girişlerin seçilmesi: ön/arka ortalama farkı + normalize varyans (`exp04_fuzzyInputs`)
+- [x] Giriş üyelik fonksiyonları (`fis/addCfarInputs.m`, `docs/figures/fuzzy_inputMFs.png`)
 - [ ] Üyelik fonksiyonları ve kural tabanı (`fis/buildMamdaniCfar.m`, `.fis`)
 - [ ] `fuzzyCfar.m` ve testleri
 - [ ] İki çıkış seçeneğinin denenmesi (eşik düzeltmesi / CA-OS ağırlığı) ve gerekçeli seçim
