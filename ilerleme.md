@@ -6,7 +6,8 @@ Son güncelleme: 02.12.2026
 
 ## Kaldığımız yer
 
-**Canlı demo uygulaması yazıldı (testler 53/53). Sırada: rapor ve sunum.**
+**Rapor taslağı yazıldı (Word, IEEE biçimi, 14 sayfa). Sırada: raporun gözden geçirilmesi ve sunum.**
+Canlı demo uygulaması da hazır (testler 53/53); demonun elle denenmesi hâlâ açık.
 
 - **Demo:** `app/FuzzyCfarDemo.m` (kodla yazılmış uifigure), çekirdek `demoScene`, `demoDetectors`, `demoEvaluate`; "MATLAB'dan göster" için `app/sunumKomutlari.m` (bölüm bölüm). Kılavuz: `notlar/demo_rehberi.pdf`. Kalibrasyon çarpanları `fis/demoFactors.mat`.
 - **Hazır senaryolar (sabit tohum):** 1 yalnız gürültü; 2 clutter kenarı + 30 deneme (kenar alarmı CA 3, OS 6, A 5, B 1, Sugeno 1); 3 karışan hedef (CA kaçırır); 4 kenar yanında hedef (B kaçırır).
@@ -75,13 +76,17 @@ Son güncelleme: 02.12.2026
 **Karar (02.12.2026):** demo kodla yazılan `.m` uygulaması olarak yapıldı; hoca MATLAB'dan göster derse `app/sunumKomutlari.m` kullanılır. Demo süresi için kesin bir cevap alınmadı; kılavuz 3-5 dakika varsayar.
 
 ## 7. Rapor ve sunum
-- [ ] Konu ve Önemi
-- [ ] Problem
-- [ ] Literatür (kaynak künyeleri doğrulanacak)
-- [ ] Niçin Bulanık Mantık
-- [ ] Bulanık Mantık Tasarımı
-- [ ] Deneysel Sonuçlar
-- [ ] Genel Sonuç
+Rapor: `docs/Rapor_Bulanik_CFAR.docx` (Word; kapak ayrı, geri kalanı IEEE biçiminde iki sütun, 14 sayfa; taslak, kullanıcı gözden geçirecek). Kapakta öğrenci no ve öğretim üyesi olduğu için `.gitignore`'a eklendi, GitHub'a gitmez. Üretici betik yerel: `notlar/kaynak/make_rapor.js` (eski tek sütunlu sürüm `make_rapor_v1.js`).
+- [x] Özet, Konu ve Önemi
+- [x] Problem
+- [x] Literatür (9 kaynak internetten doğrulandı; Gandhi-Kassam ve Smith-Varshney için sayfa aralıkları doğrulanamadığından verilmedi)
+- [x] Niçin Bulanık Mantık
+- [x] Bulanık Mantık Tasarımı
+- [x] Deneysel Sonuçlar
+- [x] Genel Sonuç
+- [ ] Raporun kullanıcı tarafından okunup düzeltilmesi (kapak bilgileri, dil, vurgular)
+- [ ] Gandhi-Kassam ve Smith-Varshney sayfa aralıklarının IEEE Xplore'dan eklenmesi
+- [ ] Commit ve push
 - [ ] Sunum
 
 ## Çalışma notları (sadece bu bilgisayarda, `notlar/`)
@@ -97,7 +102,7 @@ Son güncelleme: 02.12.2026
 - **Korelasyon:** sıkıştırma sonrası komşu menzil hücrelerinde gürültü korelasyonu yaklaşık 0.64. Analitik CFAR eşiği bağımsız hücre varsayar.
 - **Doppler sızıntısı:** `rangeDoppler` varsayılanı penceresiz. `window="hann"` sızıntıyı azaltıyor, ama SNR kaybettiriyor ve komşu Doppler hücrelerini korelasyonlu yapıyor.
 - **SNR ve CNR tanımı:** hedef SNR'ı sıkıştırma öncesi örnek başına, clutter/gürültü oranı sıkıştırma sonrası darbe başına.
-- **Henüz commit'lenmeyenler:** yok (02.12.2026 itibarıyla).
+- **Henüz commit'lenmeyenler:** rapor şekilleri (docs/figures/); rapor dosyasının kendisi bilerek git dışı (02.12.2026 itibarıyla).
 - **Demo:** arayüz arka planda çalıştırılıp ekran görüntüleriyle doğrulandı; fare tıklaması ve kaydırıcılar elle denenmedi.
 - **Kalibrasyon (1e-6, doğrulamada ölçülen/hedef):** 1-D CA 0.91, 1-D OS 1.02, 2-D CA 0.94, 2-D OS 0.89. Çarpanlar `results/exp03_calibration.mat` içinde (git dışı; yoksa `exp03_calibrateCfar` yeniden üretir, yaklaşık 20-25 dakika). `cfarConfig` değişirse yeniden kalibre edilmeli.
 - **Ölçülen Pfa (tasarım 1e-6, 1000 CPI):** bağımsız örneklerde tasarımla uyumlu (oran 1.02-1.11). Tam zincirde 1-D: CA 3.9, OS 3.3 katı; 2-D: CA ve OS yaklaşık 1.9 katı.

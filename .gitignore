@@ -25,3 +25,7 @@ Thumbs.db
 
 # Kişisel çalışma notları (GitHub'a gitmez)
 notlar/
+
+# Rapor (kapakta öğrenci no ve öğretim üyesi bilgisi var; herkese açık depoya gitmez)
+docs/Rapor_*.docx
+docs/Rapor_*.pdf
