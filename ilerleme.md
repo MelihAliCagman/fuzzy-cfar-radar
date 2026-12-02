@@ -87,7 +87,9 @@ Rapor: `docs/Rapor_Bulanik_CFAR.docx` (Word; kapak ayrı, geri kalanı IEEE biç
 - [ ] Raporun kullanıcı tarafından okunup düzeltilmesi (kapak bilgileri, dil, vurgular)
 - [ ] Gandhi-Kassam ve Smith-Varshney sayfa aralıklarının IEEE Xplore'dan eklenmesi
 - [ ] Commit ve push
-- [ ] Sunum
+- [x] Sunum taslağı: `docs/Sunum_Bulanik_CFAR.pptx` (PowerPoint, 13 ana + 3 yedek slayt, her slaytta konuşmacı notu; 15 dk planı: demo 3.5 dk). İlk slaytta öğrenci no olduğu için `.gitignore`'da. Üretici betik yerel: `notlar/kaynak/make_sunum.js`.
+- [ ] Sunumun PowerPoint'te açılıp grafiklerin ve düzenin kullanıcı tarafından kontrolü (bu bilgisayarda PowerPoint 2007 dosyayı otomasyonla açmadı; düzen yaklaşık önizlemeyle denetlendi)
+- [ ] Sunum provası (süre, demo)
 
 ## Çalışma notları (sadece bu bilgisayarda, `notlar/`)
 - [x] Konu anlatımı PDF'i (`fuzzy_cfar_konu_anlatimi.pdf`)
