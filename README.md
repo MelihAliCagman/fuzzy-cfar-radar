@@ -9,7 +9,7 @@ Klasik CFAR dedektörleri belirli ortamlarda iyi, diğerlerinde kötü çalış�
 
 Bu projede eğitim hücrelerinin istatistiklerine bakarak eşiği (veya CA/OS ağırlığını) **bulanık çıkarımla uyarlayan** bir CFAR tasarlanacak ve Monte Carlo deneyleriyle klasik yöntemlerle karşılaştırılacaktır. Ayrıca App Designer ile canlı bir demo hazırlanacaktır.
 
-**Durum:** Sinyal zinciri, klasik CFAR dedektörleri (CA, OS), eşik kalibrasyonu ve Mamdani bulanık CFAR hazır. Sugeno ve durulaştırma karşılaştırması ile kesin Monte Carlo deneyleri de yapıldı. Canlı demo henüz eklenmedi.
+**Durum:** Sinyal zinciri, klasik CFAR dedektörleri (CA, OS), eşik kalibrasyonu ve Mamdani bulanık CFAR hazır. Sugeno ve durulaştırma karşılaştırması ile kesin Monte Carlo deneyleri de yapıldı. Canlı demo uygulaması da eklendi.
 
 Bu proje yapay zeka ile birlikte geliştirilmiştir.
 
@@ -42,7 +42,7 @@ fuzzy-cfar-radar/
 ├── fis/                 # .fis dosyaları ve bunları üreten build*.m scriptleri
 ├── experiments/         # Monte Carlo deney scriptleri (exp01_..., exp02_...)
 ├── results/             # üretilen .mat ve figürler (git'e girmez)
-├── app/                 # App Designer canlı demo (.mlapp)
+├── app/                 # canlı demo uygulaması (FuzzyCfarDemo.m) ve sunumKomutlari.m
 ├── docs/                # rapor, sunum ve rapor figürleri
 └── tests/               # matlab.unittest testleri
 ```
@@ -179,5 +179,18 @@ exp11_monteCarlo; plot11_monteCarlo   % önce exp03, exp07, exp09; yaklaşık 1 
 ![Monte Carlo](docs/figures/mc_pdCurves.png)
 
 ![Takas](docs/figures/mc_tradeoff.png)
+
+### Canlı demo
+
+Simülasyon zincirini ve beş dedektörü (CA, OS, bulanık A, bulanık B Mamdani, bulanık B Sugeno) canlı çalıştıran bir uygulama. Kaydırıcılarla hedef SNR'ı, clutter gücü, clutter kenarı konumu ve hedef sayısı değiştirilir; haritada bir hücreye tıklanınca o hücrenin eşikleri ve bulanık çıkışı görünür.
+
+```matlab
+startup
+app = FuzzyCfarDemo;     % ilk açılış 10-25 saniye sürebilir
+app.loadScenario(3)      % 1 yalnız gürültü, 2 clutter kenarı, 3 karışan hedef, 4 kenar yanında hedef
+app.runTrials(30)        % 30 deneme: seyrek olayları (kenar alarmı) gösterir
+```
+
+Dört hazır senaryo sabit rastgele sayı tohumlarıyla tekrarlanabilir: (1) yalnız gürültü, (2) clutter kenarı, (3) karışan hedef (CA ana hedefi kaçırır), (4) kenarın yanında hedef (bulanık B kaçırır; sistemin bedeli). Demodaki her ekran tek bir rastgele denemedir ve Monte Carlo sonuçlarının yerine geçmez. Kalibrasyon çarpanları `fis/demoFactors.mat` dosyasındadır (`buildDemoFactors` ile yeniden üretilir). `app/sunumKomutlari.m` bölümlere ayrılmış bir komut dosyasıdır (kodu açma, üyelik fonksiyonları, kural görünümü, testler).
 
 Gerekli toolbox'lar: Fuzzy Logic, Phased Array System, Signal Processing, DSP System, Statistics and Machine Learning.

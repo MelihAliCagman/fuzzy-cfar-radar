@@ -6,13 +6,13 @@ Son güncelleme: 02.12.2026
 
 ## Kaldığımız yer
 
-**Monte Carlo tamamlandı (testler 47/47). Sırada: canlı demo (karar bekliyor), rapor ve sunum.**
+**Canlı demo uygulaması yazıldı (testler 53/53). Sırada: rapor ve sunum.**
 
-Özet sonuçlar (ayrıntılar README ve notlarda):
-- **Tasarım:** ana sistem B (Mamdani centroid, OS eşiğine dB düzeltmesi); A ve Sugeno karşılaştırma için tutuldu. B'nin homojen kuralı (Azalt -> Aynı) düzeltildi; ilk sürüm `revision=1` ile kurulabiliyor.
-- **Sugeno/durulaştırma (`exp09`, `exp10`):** centroid'e göre fark LOM dışında en çok 0.31 dB; evalfis centroid 10.37, Sugeno 0.96 us/hücre.
-- **Monte Carlo (`exp11`, tohum 12001/13001):** gerçekleşen Pfa 0.93-1.02 (homojen gürültü); B kenarda OS'den 7-8, CA'dan yaklaşık 4 kat az alarm verir ama tasarımın yine de ~35 katı; kenar yakınında OS'nin 3.2-4.2 dB gerisinde.
-- **Kontrol:** eşleşen OS + 1.72 dB, yalnız gürültü ve karışan hedefte B'den 1.8-1.9 dB daha kötü; kenar yakınında B'den 1.0-1.5 dB daha iyi.
+- **Demo:** `app/FuzzyCfarDemo.m` (kodla yazılmış uifigure), çekirdek `demoScene`, `demoDetectors`, `demoEvaluate`; "MATLAB'dan göster" için `app/sunumKomutlari.m` (bölüm bölüm). Kılavuz: `notlar/demo_rehberi.pdf`. Kalibrasyon çarpanları `fis/demoFactors.mat`.
+- **Hazır senaryolar (sabit tohum):** 1 yalnız gürültü; 2 clutter kenarı + 30 deneme (kenar alarmı CA 3, OS 6, A 5, B 1, Sugeno 1); 3 karışan hedef (CA kaçırır); 4 kenar yanında hedef (B kaçırır).
+- **Dikkat:** demodaki her ekran tek denemedir; 30 denemelik alarm sayıları oynak (başka tohumlarda oran 2-6 kat). Demo hattı hedefsiz 300 denemede Monte Carlo ile aynı düzeyde kenar alarmı verdi (CA 0.20, OS 0.40, B 0.067 alarm/CPI; Monte Carlo 0.165, 0.32, 0.04).
+- **Sınır:** 3 güçlü komşu hedefte hiçbir dedektör ana hedefi bulamaz (OS kapasitesi aşılıyor).
+- **Önceki sonuçlar (ayrıntı README ve notlarda):** ana sistem B (Mamdani centroid, OS eşiğine dB düzeltmesi); Sugeno/durulaştırma farkı LOM dışında en çok 0.31 dB; Monte Carlo: gerçekleşen Pfa 0.93-1.02 (homojen), B kenarda OS'den 7-8 kat az alarm (tasarımın yine de ~35 katı), kenar yakınında OS'nin 3.2-4.2 dB gerisinde; eşleşen OS + 1.72 dB kenar dışında B'den 1.8-1.9 dB kötü, kenar yakınında B'den 1.0-1.5 dB iyi.
 
 ## 0. Proje iskeleti
 - [x] Klasör yapısı, `.gitignore`, README
@@ -66,16 +66,13 @@ Son güncelleme: 02.12.2026
 - [x] Commit ve push
 
 ## 6. App Designer demo
-- [ ] Kaydırıcılar (SNR, clutter gücü, kenar konumu, hedef sayısı)
-- [ ] Dedektör seçimi, canlı range-Doppler haritası, anlık bulanık çıkış
+- [x] Kaydırıcılar (SNR, clutter gücü, kenar konumu, hedef sayısı)
+- [x] Dedektör seçimi, canlı range-Doppler haritası, anlık bulanık çıkış (kodla yazılan `.m` uygulaması)
+- [x] "MATLAB'dan göster" komut dosyası (`app/sunumKomutlari.m`) ve demo kılavuzu
+- [x] Commit ve push
+- [ ] Demonun kullanıcı tarafından MATLAB'da elle denenmesi (fare tıklaması, kaydırıcılar)
 
-**Demo notları (02.12.2026, kararlaştırılmadı; Monte Carlo bittikten sonra ele alınacak):**
-- Öneri: sol tarafta range-Doppler haritası (gerçek hedefler + tespitler); sağ tarafta tıklanan hücrenin iç yüzü (eğitim hücreleri, D ve V, bulanık çıkış, CA/OS/bulanık eşikler).
-- Kontroller: SNR, clutter gücü, kenar konumu, hedef sayısı; dedektör seçimi (CA, OS, bulanık A, bulanık B Mamdani, Sugeno); "yeni rastgele veri" ve hazır senaryo düğmeleri.
-- Gösteri akışı fikri: yalnız gürültü -> clutter kenarı (CA/OS yanlış alarm, B az) -> karışan hedef (CA kaçırır) -> kenar yakınında zayıf hedef (B'nin bedeli de gösterilsin).
-- Sınırlar: sunum bilgisayarında MATLAB ve Fuzzy Logic Toolbox gerekir; tepki süresi ölçülmedi (yavaşsa pencere küçültülür, tek CPI); `results/` git'e girmediği için kalibrasyon sabitleri küçük bir dosya olarak repoya konmalı; yedek olarak ekran kaydı ve hazır ekran görüntüleri.
-- Biçim: CLAUDE.md `.mlapp` diyor; VS Code'dan kodla yazılan `.m` uygulaması öneriliyor (`.mlapp` yalnız MATLAB'da düzenlenir).
-- Kullanıcıya sorulacaklar: (1) `.m` uygulaması mı `.mlapp` mı, (2) önerilen kapsam yeterli mi, (3) sunumda demo için kaç dakika var?
+**Karar (02.12.2026):** demo kodla yazılan `.m` uygulaması olarak yapıldı; hoca MATLAB'dan göster derse `app/sunumKomutlari.m` kullanılır. Demo süresi için kesin bir cevap alınmadı; kılavuz 3-5 dakika varsayar.
 
 ## 7. Rapor ve sunum
 - [ ] Konu ve Önemi
@@ -91,6 +88,7 @@ Son güncelleme: 02.12.2026
 - [x] Konu anlatımı PDF'i (`fuzzy_cfar_konu_anlatimi.pdf`)
 - [x] Grafik okuma rehberi PDF'i (`grafik_okuma_rehberi.pdf`; sunum sırasıyla figür 1-20; numaralı kopyalar `results/figures/sunum_sirasi/`)
 - [x] Kod rehberi (`kod_rehberi.pdf`) ve soru-cevap (`soru_cevap.pdf`); üretici scriptler `notlar/kaynak/`
+- [x] Demo kılavuzu (`demo_rehberi.pdf`): senaryolar, konuşma metni, MATLAB'dan gösterme, sorun giderme
 - [x] Konu anlatımının gerçek Mamdani tasarımı ve sonuçlarıyla güncellenmesi
 - [x] Sugeno ve durulaştırma sonuçlarının notlara eklenmesi
 - [x] Monte Carlo sonuçlarının notlara eklenmesi
@@ -100,6 +98,7 @@ Son güncelleme: 02.12.2026
 - **Doppler sızıntısı:** `rangeDoppler` varsayılanı penceresiz. `window="hann"` sızıntıyı azaltıyor, ama SNR kaybettiriyor ve komşu Doppler hücrelerini korelasyonlu yapıyor.
 - **SNR ve CNR tanımı:** hedef SNR'ı sıkıştırma öncesi örnek başına, clutter/gürültü oranı sıkıştırma sonrası darbe başına.
 - **Henüz commit'lenmeyenler:** yok (02.12.2026 itibarıyla).
+- **Demo:** arayüz arka planda çalıştırılıp ekran görüntüleriyle doğrulandı; fare tıklaması ve kaydırıcılar elle denenmedi.
 - **Kalibrasyon (1e-6, doğrulamada ölçülen/hedef):** 1-D CA 0.91, 1-D OS 1.02, 2-D CA 0.94, 2-D OS 0.89. Çarpanlar `results/exp03_calibration.mat` içinde (git dışı; yoksa `exp03_calibrateCfar` yeniden üretir, yaklaşık 20-25 dakika). `cfarConfig` değişirse yeniden kalibre edilmeli.
 - **Ölçülen Pfa (tasarım 1e-6, 1000 CPI):** bağımsız örneklerde tasarımla uyumlu (oran 1.02-1.11). Tam zincirde 1-D: CA 3.9, OS 3.3 katı; 2-D: CA ve OS yaklaşık 1.9 katı.
 - **2-D CFAR ve clutter sırtı:** örnek sahnede 2-D dedektörlerin hedef dışı tespitleri sıfır hız çevresinde toplanıyor (zayıf Doppler komşuları arka plan tahminini düşürüyor).
