@@ -9,7 +9,7 @@ Klasik CFAR dedektörleri belirli ortamlarda iyi, diğerlerinde kötü çalış�
 
 Bu projede eğitim hücrelerinin istatistiklerine bakarak eşiği (veya CA/OS ağırlığını) **bulanık çıkarımla uyarlayan** bir CFAR tasarlanacak ve Monte Carlo deneyleriyle klasik yöntemlerle karşılaştırılacaktır. Ayrıca App Designer ile canlı bir demo hazırlanacaktır.
 
-**Durum:** Sinyal zinciri, klasik CFAR dedektörleri (CA, OS), eşik kalibrasyonu ve Mamdani bulanık CFAR hazır. Sugeno ve durulaştırma karşılaştırması da yapıldı. Kesin Monte Carlo deneyleri ve demo henüz eklenmedi.
+**Durum:** Sinyal zinciri, klasik CFAR dedektörleri (CA, OS), eşik kalibrasyonu ve Mamdani bulanık CFAR hazır. Sugeno ve durulaştırma karşılaştırması ile kesin Monte Carlo deneyleri de yapıldı. Canlı demo henüz eklenmedi.
 
 Bu proje yapay zeka ile birlikte geliştirilmiştir.
 
@@ -151,5 +151,33 @@ exp10_compareVariants; plot10_compareVariants        % performans ve süre
 ```
 
 ![Karar kesitleri](docs/figures/fuzzy_variantSlices.png)
+
+### Monte Carlo sonuçları
+
+Tasarım kararlarında kullanılmamış tohumlarla: 400 Pd, 4000 clutter kenarı ve 2000 yanlış alarm CPI'ı (1-D, N = 32, tasarım Pfa 1e-6). Kalibrasyon çarpanları bu veride ayarlanmamıştır. Beklentiler koşudan önce `exp11_monteCarlo.m` dosyasına yazıldı.
+
+- **Gerçekleşen Pfa (homojen gürültü):** ölçülen / hedef 1e-4'te 1.00-1.02, 1e-6'da 0.93-0.98 (± 0.14); beş dedektörde de tasarımla uyumlu.
+- **Hedef bulma (Pd = 0.5 için SNR, dB):**
+
+| Durum | CA | OS | Bulanık A | Bulanık B (Mamdani) | Bulanık B (Sugeno) |
+|---|---|---|---|---|---|
+| Yalnız gürültü | 14.82 | 15.34 | 14.87 | 15.43 | 15.42 |
+| 1 karışan hedef | 24.56 | 18.51 | 18.60 | 18.90 | 18.91 |
+| 2 karışan hedef | 28.71 | 22.52 | 23.14 | 23.21 | 23.15 |
+| Kenar yanı, CNR 10 dB | 21.14 | 20.70 | 20.69 | 23.93 | 23.95 |
+| Kenar yanı, CNR 20 dB | 30.05 | 28.59 | 28.64 | 32.76 | 32.78 |
+
+- **Kenarın clutter tarafında CPI başına ortalama yanlış alarm (CNR 20 dB):** CA 0.165, OS 0.323, A 0.295, B (Mamdani) 0.041, B (Sugeno) 0.040. B, OS'den 7-8, CA'dan yaklaşık 4 kat az alarm verir; yine de tasarım değerinin yaklaşık 35 katıdır. Kenarda CFAR özelliği sağlanmıyor, yalnız azaltılıyor.
+- **Kontrol, OS eşiğini her yerde yükseltmek:** B'nin kenar alarmına eşleşen yükseltme yaklaşık 1.72 dB. Bu noktada yalnız gürültü ve karışan hedeflerde OS + 1.72 dB, B'den 1.8-1.9 dB daha fazla kayıp verir ve homojen Pfa'yı tasarımın yaklaşık yüzde 3'üne düşürür. Kenar yakınında ise B, düz yükseltmeden 1.0-1.5 dB daha kötüdür.
+
+Özet: bulanık B, kenar dışında klasik yöntemlere karşı ayırt edici bir takas sunar, kenarın hemen yanında bedel öder. Mamdani ve Sugeno sürümleri birbirinden ayırt edilemez.
+
+```matlab
+exp11_monteCarlo; plot11_monteCarlo   % önce exp03, exp07, exp09; yaklaşık 1 saat
+```
+
+![Monte Carlo](docs/figures/mc_pdCurves.png)
+
+![Takas](docs/figures/mc_tradeoff.png)
 
 Gerekli toolbox'lar: Fuzzy Logic, Phased Array System, Signal Processing, DSP System, Statistics and Machine Learning.

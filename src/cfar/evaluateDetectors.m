@@ -9,6 +9,7 @@ function result = evaluateDetectors(thresholdFcn, numDetectors, opts)
 %       seed         - rastgele sayı tohumu (zorunlu)
 %       numCpiPd     - Pd deneyindeki CPI sayısı (varsayılan 150)
 %       numCpiEdge   - clutter kenarı deneyindeki CPI sayısı (1500)
+%       snrDb        - hedef SNR değerleri, dB (varsayılan 5:2.5:35)
 %   Çıkış:
 %       result - struct:
 %           pd            [senaryo x dedektör x SNR] homojen, 1 ve 2
@@ -17,6 +18,14 @@ function result = evaluateDetectors(thresholdFcn, numDetectors, opts)
 %           edgePd        [dedektör x SNR x CNR] kenarın gürültü tarafında,
 %                         kenar yakınında Pd
 %           offsets       kenara göre konum (<= 0 gürültü, > 0 clutter)
+%           pdCpi         [CPI x senaryo x dedektör x SNR] CPI başına tespit
+%                         sayısı (güven aralığı için; deneme sayısı
+%                         trialsPerCpi)
+%           edgeAlarmCpi  [CPI x dedektör x 2] CPI başına hedefsiz alarm
+%                         sayısı; 3. boyut: 1 clutter tarafı, 2 gürültü
+%                         tarafı. edgeCnrIndex: CPI'nın CNR indisi
+%           edgeHitCpi    [CPI x dedektör x SNR] kenar yakını tespit sayısı
+%                         (hedef denenmeyen CPI'larda sıfır; edgeHitMask)
 %           ve deney ayarları
 %
 %   SNR, range-Doppler hücresindeki ortalama hedef gücünün gürültü gücüne
@@ -31,13 +40,14 @@ arguments
     opts.seed (1,1) double
     opts.numCpiPd (1,1) double {mustBeInteger, mustBePositive} = 150
     opts.numCpiEdge (1,1) double {mustBeInteger, mustBePositive} = 1500
+    opts.snrDb (1,:) double = 5:2.5:35
 end
 
 params = radarParams();
 config = cfarConfig();
 window = config.windows(1);
 halfSpan = window.numTrain + window.numGuard;
-snrDb = 5:2.5:35;
+snrDb = opts.snrDb;
 interfererInrDb = [15 30];
 clutterCnrDb = [10 20];
 edgeRow = 900;
@@ -53,6 +63,7 @@ pdNames = ["Homojen", "1 karışan hedef", "2 karışan hedef"];
 cutRows = [250 700 1150 1600];
 hits = zeros(numel(pdNames), numDetectors, numel(snrDb));
 trials = zeros(numel(pdNames), 1);
+pdCpi = zeros(opts.numCpiPd, numel(pdNames), numDetectors, numel(snrDb));
 
 rng(opts.seed, 'twister');
 fprintf('Pd deneyi: %d CPI\n', opts.numCpiPd);
@@ -81,7 +92,9 @@ for m = 1:opts.numCpiPd
                         10^(snrDb(i)/20)*swerling(col), response, responseLag);
                 end
                 detected = detect(map);
-                hits(s, :, i) = hits(s, :, i) + reshape(sum(detected, 1), 1, []);
+                counts = reshape(sum(detected, 1), 1, []);
+                hits(s, :, i) = hits(s, :, i) + counts;
+                pdCpi(m, s, :, i) = squeeze(pdCpi(m, s, :, i)).' + counts;
             end
             trials(s) = trials(s) + numCols;
         end
@@ -100,6 +113,10 @@ edgeTrials = zeros(numel(clutterCnrDb), 1);
 nearOffsets = [-12 -7 -3];                  % gürültü tarafında hedef konumları
 edgeHits = zeros(numDetectors, numel(snrDb), numel(clutterCnrDb));
 edgeHitTrials = zeros(numel(clutterCnrDb), 1);
+edgeAlarmCpi = zeros(opts.numCpiEdge, numDetectors, 2);
+edgeCnrIndex = zeros(opts.numCpiEdge, 1);
+edgeHitCpi = zeros(opts.numCpiEdge, numDetectors, numel(snrDb));
+edgeHitMask = false(opts.numCpiEdge, 1);
 for m = 1:opts.numCpiEdge
     c = mod(m, numel(clutterCnrDb)) + 1;
     clutter = struct('rangeInterval', [edgeRow*rangeStep, Inf], ...
@@ -111,6 +128,9 @@ for m = 1:opts.numCpiEdge
     detected = reshape(detected, numel(edgeOffsets), numCols, numDetectors);
     edgeAlarms(:, :, c) = edgeAlarms(:, :, c) + reshape(sum(detected, 2), [], numDetectors);
     edgeTrials(c) = edgeTrials(c) + numCols;
+    edgeCnrIndex(m) = c;
+    edgeAlarmCpi(m, :, 1) = reshape(sum(detected(edgeOffsets > 0, :, :), [1 2]), 1, []);
+    edgeAlarmCpi(m, :, 2) = reshape(sum(detected(edgeOffsets <= 0, :, :), [1 2]), 1, []);
 
     if m <= 10*opts.numCpiPd
         offset = nearOffsets(mod(m, numel(nearOffsets)) + 1);
@@ -125,8 +145,10 @@ for m = 1:opts.numCpiEdge
             end
             found = detect(withTarget);
             edgeHits(:, i, c) = edgeHits(:, i, c) + sum(found, 1).';
+            edgeHitCpi(m, :, i) = sum(found, 1);
         end
         edgeHitTrials(c) = edgeHitTrials(c) + numCols;
+        edgeHitMask(m) = true;
     end
     if mod(m, 250) == 0
         fprintf('  %d/%d\n', m, opts.numCpiEdge);
@@ -141,7 +163,10 @@ result = struct('seed', opts.seed, 'snrDb', snrDb, 'pdNames', pdNames, ...
     'edgeTrials', edgeTrials, ...
     'edgePd', edgeHits ./ reshape(edgeHitTrials, 1, 1, []), ...
     'edgeHitTrials', edgeHitTrials, 'nearOffsets', nearOffsets, ...
-    'numCpiPd', opts.numCpiPd, 'numCpiEdge', opts.numCpiEdge);
+    'numCpiPd', opts.numCpiPd, 'numCpiEdge', opts.numCpiEdge, ...
+    'pdCpi', pdCpi, 'trialsPerCpi', numCols*numel(cutRows), ...
+    'edgeAlarmCpi', edgeAlarmCpi, 'edgeCnrIndex', edgeCnrIndex, ...
+    'edgeHitCpi', edgeHitCpi, 'edgeHitMask', edgeHitMask);
 end
 
 function detected = detectAll(power, window, thresholdFcn)
